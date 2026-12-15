@@ -1,0 +1,7 @@
+{
+    "DB_USER": "SQL_BI_FAC_CON",
+    "DB_PASSWORD": "SzO7WB.CZ.wg",
+    "DB_HOST": "epm-PO28.corp.epm.com.co",
+    "DB_PORT": 1521,
+    "DB_SID": "CENS01"
+}
