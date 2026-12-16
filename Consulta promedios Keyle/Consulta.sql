@@ -1,4 +1,13 @@
 WITH
+parametros AS (
+    SELECT
+        TRUNC(SYSDATE, 'MM') AS inicio_mes,
+        TRUNC(SYSDATE) + 1 AS fecha_corte,
+        ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -35) AS inicio_historico,
+        ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -11) AS inicio_facturacion
+    FROM DUAL
+),
+
 lectura_actual AS (
     SELECT /*+ MATERIALIZE */
         vl.cliente_id,
@@ -19,8 +28,9 @@ lectura_actual AS (
                 vl.medidor_id DESC
         ) AS tipo_lectura
     FROM SAC.V_LECTURAS vl
-    WHERE vl.mes_ano >= TRUNC(SYSDATE, 'MM')
-      AND vl.mes_ano < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+    CROSS JOIN parametros pa
+    WHERE vl.mes_ano >= pa.inicio_mes
+      AND vl.mes_ano < pa.fecha_corte
       AND vl.solucion_consumo = 'CPI'
       AND vl.tipo_lectura LIKE 'A%'
       AND NOT EXISTS (
@@ -68,6 +78,31 @@ clientes_candidatos AS (
     WHERE v.d_estado_cliente = 'Activo'
 ),
 
+historico_cpi_ordenado AS (
+    SELECT
+        cl.cliente_id,
+        cl.fecha_lectura,
+        cl.solucion_consumo,
+        cl.obs_predio,
+        ROW_NUMBER() OVER (
+            PARTITION BY cl.cliente_id
+            ORDER BY
+                cl.fecha_lectura DESC,
+                cl.ROWID DESC
+        ) AS rn
+    FROM SAC.CLI_LECTURAS cl
+    JOIN clientes_candidatos cb
+      ON cb.cliente_id = cl.cliente_id
+    CROSS JOIN parametros pa
+    WHERE cl.tipo_lectura LIKE 'A%'
+      AND cl.fecha_lectura >= TO_NUMBER(
+          TO_CHAR(pa.inicio_historico, 'J')
+      )
+      AND cl.fecha_lectura < TO_NUMBER(
+          TO_CHAR(pa.fecha_corte, 'J')
+      )
+),
+
 historico_cpi_calculo AS (
     SELECT
         cliente_id,
@@ -79,7 +114,8 @@ historico_cpi_calculo AS (
         ) AS fecha_cpi,
         MAX(
             CASE
-                WHEN rn = 1 THEN obs_predio
+                WHEN rn = 1
+                THEN obs_predio
             END
         ) AS clave_hija,
         NVL(
@@ -94,38 +130,11 @@ historico_cpi_calculo AS (
         ) AS cantidad_cpi,
         MAX(
             CASE
-                WHEN rn = 2 THEN solucion_consumo
+                WHEN rn = 2
+                THEN solucion_consumo
             END
         ) AS solucion_anterior
-    FROM (
-        SELECT
-            cl.cliente_id,
-            cl.fecha_lectura,
-            cl.solucion_consumo,
-            cl.obs_predio,
-            ROW_NUMBER() OVER (
-                PARTITION BY cl.cliente_id
-                ORDER BY
-                    cl.fecha_lectura DESC,
-                    cl.ROWID DESC
-            ) AS rn
-        FROM SAC.CLI_LECTURAS cl
-        JOIN clientes_candidatos cb
-          ON cb.cliente_id = cl.cliente_id
-        WHERE cl.tipo_lectura LIKE 'A%'
-          AND cl.fecha_lectura >= TO_NUMBER(
-                TO_CHAR(
-                    ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -35),
-                    'J'
-                )
-              )
-          AND cl.fecha_lectura < TO_NUMBER(
-                TO_CHAR(
-                    ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1),
-                    'J'
-                )
-              )
-    )
+    FROM historico_cpi_ordenado
     GROUP BY cliente_id
 ),
 
@@ -139,7 +148,10 @@ clientes_base AS (
     FROM clientes_candidatos cc
     JOIN historico_cpi_calculo hc
       ON hc.cliente_id = cc.cliente_id
+    CROSS JOIN parametros pa
     WHERE hc.cantidad_cpi > 0
+      AND hc.fecha_cpi >= pa.inicio_mes
+      AND hc.fecha_cpi < pa.fecha_corte
       AND (
           NVL(cc.estado_facturacion, -1) <> 2
           OR (
@@ -159,65 +171,77 @@ facturacion_base AS (
     FROM SAC.CLI_FACTURACION cf
     JOIN clientes_base cb
       ON cb.cliente_id = cf.cliente_id
+    CROSS JOIN parametros pa
     WHERE cf.fecha_facturacion IS NOT NULL
       AND cf.fecha_facturacion > 0
       AND cf.fecha_facturacion >= TO_NUMBER(
-            TO_CHAR(
-                ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -11),
-                'J'
-            )
-          )
+          TO_CHAR(pa.inicio_facturacion, 'J')
+      )
       AND cf.fecha_facturacion < TO_NUMBER(
-            TO_CHAR(
-                ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1),
-                'J'
-            )
-          )
+          TO_CHAR(pa.fecha_corte, 'J')
+      )
     GROUP BY cf.cliente_id
+),
+
+medidores_ordenados AS (
+    SELECT
+        m.cliente_id,
+        m.marca_medidor,
+        m.modelo_medidor,
+        m.numero_medidor,
+        m.medidor_id,
+        m.componentes,
+        m.tipo_medidor,
+        m.factor_multiplicacion,
+        ROW_NUMBER() OVER (
+            PARTITION BY m.cliente_id
+            ORDER BY
+                m.fecha_ult_instala DESC NULLS LAST,
+                m.medidor_id DESC
+        ) AS rn
+    FROM SAC.VM_CLI_MEDIDOR m
+    JOIN clientes_base cb
+      ON cb.cliente_id = m.cliente_id
 ),
 
 medidor_actual AS (
     SELECT
-        m.cliente_id,
-        MAX(m.marca_medidor) KEEP (
-            DENSE_RANK FIRST ORDER BY
-                m.fecha_ult_instala DESC NULLS LAST,
-                m.medidor_id DESC
-        ) AS marca_medidor,
-        MAX(m.modelo_medidor) KEEP (
-            DENSE_RANK FIRST ORDER BY
-                m.fecha_ult_instala DESC NULLS LAST,
-                m.medidor_id DESC
-        ) AS modelo_medidor,
-        MAX(m.numero_medidor) KEEP (
-            DENSE_RANK FIRST ORDER BY
-                m.fecha_ult_instala DESC NULLS LAST,
-                m.medidor_id DESC
-        ) AS numero_medidor,
-        MAX(m.medidor_id) KEEP (
-            DENSE_RANK FIRST ORDER BY
-                m.fecha_ult_instala DESC NULLS LAST,
-                m.medidor_id DESC
-        ) AS medidor_id,
-        MAX(m.componentes) KEEP (
-            DENSE_RANK FIRST ORDER BY
-                m.fecha_ult_instala DESC NULLS LAST,
-                m.medidor_id DESC
-        ) AS componentes,
-        MAX(m.tipo_medidor) KEEP (
-            DENSE_RANK FIRST ORDER BY
-                m.fecha_ult_instala DESC NULLS LAST,
-                m.medidor_id DESC
-        ) AS tipo_medidor,
-        MAX(m.factor_multiplicacion) KEEP (
-            DENSE_RANK FIRST ORDER BY
-                m.fecha_ult_instala DESC NULLS LAST,
-                m.medidor_id DESC
-        ) AS factor_multiplicacion
-    FROM SAC.VM_CLI_MEDIDOR m
+        cliente_id,
+        marca_medidor,
+        modelo_medidor,
+        numero_medidor,
+        medidor_id,
+        componentes,
+        tipo_medidor,
+        factor_multiplicacion
+    FROM medidores_ordenados
+    WHERE rn = 1
+),
+
+revisiones_ordenadas AS (
+    SELECT
+        r.cliente_id,
+        r.tipo,
+        r.fecha_revision,
+        r.motivo,
+        r.estado,
+        r.glosa,
+        ROW_NUMBER() OVER (
+            PARTITION BY r.cliente_id
+            ORDER BY
+                r.fecha_revision DESC NULLS LAST,
+                r.fecha_sistema DESC NULLS LAST,
+                r.numero_revision DESC
+        ) AS rn
+    FROM SAC.REVISIONES r
     JOIN clientes_base cb
-      ON cb.cliente_id = m.cliente_id
-    GROUP BY m.cliente_id
+      ON cb.cliente_id = r.cliente_id
+    WHERE r.tipo IN (3, 9, 700)
+      AND r.motivo IN (
+          1, 2, 4, 5, 6, 15,
+          33, 37, 43, 71
+      )
+      AND r.cliente_id IS NOT NULL
 ),
 
 revision_actual AS (
@@ -228,31 +252,7 @@ revision_actual AS (
         motivo AS motivo_revision,
         estado AS estado_revision,
         glosa AS comentario_revision
-    FROM (
-        SELECT
-            r.cliente_id,
-            r.tipo,
-            r.fecha_revision,
-            r.motivo,
-            r.estado,
-            r.glosa,
-            ROW_NUMBER() OVER (
-                PARTITION BY r.cliente_id
-                ORDER BY
-                    r.fecha_revision DESC NULLS LAST,
-                    r.fecha_sistema DESC NULLS LAST,
-                    r.numero_revision DESC
-            ) AS rn
-        FROM SAC.REVISIONES r
-        JOIN clientes_base cb
-          ON cb.cliente_id = r.cliente_id
-        WHERE r.tipo IN (3, 9, 700)
-          AND r.motivo IN (
-              1, 2, 4, 5, 6, 15,
-              33, 37, 43, 71
-          )
-          AND r.cliente_id IS NOT NULL
-    )
+    FROM revisiones_ordenadas
     WHERE rn = 1
 ),
 
@@ -274,8 +274,11 @@ procesos_base AS (
     JOIN clientes_base cb
       ON cb.cliente_id = p.cliente_id
     WHERE p.proceso IN (
-        '2273', '2274', '2275',
-        '2261', '2263'
+        '2273',
+        '2274',
+        '2275',
+        '2261',
+        '2263'
     )
     OR REGEXP_LIKE(
         TRIM(TO_CHAR(p.proceso)),
@@ -302,28 +305,40 @@ procesos_resumen AS (
     SELECT
         cliente_id,
         MAX(
-            CASE WHEN proceso = '2273'
-                 THEN fecha_fin END
+            CASE
+                WHEN proceso = '2273'
+                THEN fecha_fin
+            END
         ) AS fecha_proceso_2273,
         MAX(
-            CASE WHEN proceso = '2274'
-                 THEN fecha_fin END
+            CASE
+                WHEN proceso = '2274'
+                THEN fecha_fin
+            END
         ) AS fecha_proceso_2274,
         MAX(
-            CASE WHEN proceso = '2275'
-                 THEN fecha_fin END
+            CASE
+                WHEN proceso = '2275'
+                THEN fecha_fin
+            END
         ) AS fecha_proceso_2275,
         MAX(
-            CASE WHEN proceso = '29'
-                 THEN fecha_fin END
+            CASE
+                WHEN proceso = '29'
+                THEN fecha_fin
+            END
         ) AS fecha_proceso_29,
         MAX(
-            CASE WHEN proceso = '2261'
-                 THEN fecha_fin END
+            CASE
+                WHEN proceso = '2261'
+                THEN fecha_fin
+            END
         ) AS fecha_proceso_2261,
         MAX(
-            CASE WHEN proceso = '2263'
-                 THEN fecha_fin END
+            CASE
+                WHEN proceso = '2263'
+                THEN fecha_fin
+            END
         ) AS fecha_proceso_2263
     FROM procesos_ordenados
     WHERE rn = 1
@@ -719,12 +734,18 @@ SELECT
     d_clase_servicio,
     estrato,
     d_estrato,
+
     CAST(NULL AS VARCHAR2(30)) AS promedio_facturado,
+
     solucion_consumo,
+
     CAST(NULL AS VARCHAR2(4000)) AS obs_critica,
+
     fecha_cpi,
+
     CAST(NULL AS VARCHAR2(100)) AS rol_critica,
     CAST(NULL AS NUMBER) AS lectura,
+
     cantidad_cpi,
     solucion_anterior,
     consumo_promedio,
@@ -732,9 +753,13 @@ SELECT
     observacion_lectura,
     desc_obs_lectura,
     clave_hija AS obs_predio,
+
     CAST(NULL AS VARCHAR2(4000)) AS desc_obs_predio,
+
     fecha_facturacion,
+
     CAST(NULL AS NUMBER) AS total_facturado,
+
     periodicidad,
     antiguedad_pago,
     fecha_ultimo_pago,

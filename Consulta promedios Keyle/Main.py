@@ -2,33 +2,44 @@ import json
 import time
 from datetime import datetime
 from pathlib import Path
+
 import oracledb
+
 from Export import exportar
 
+
 BASE = Path(__file__).resolve().parent
+
 SQL_FILE = BASE / "Consulta.sql"
 CRED_FILE = BASE / "credenciales.json"
-SALIDA = BASE / "Reportes"
 
 ARRAYSIZE = 5000
 PREFETCH = 5000
 LOG_CADA = 5000
 
+
 def log(msg, value=None, nivel="INFO"):
-    """Emite una línea de log uniforme, con hora, nivel y detalle opcional."""
     marca = datetime.now().strftime("%H:%M:%S")
     detalle = f" | {value}" if value is not None else ""
-    print(f"[{marca}] [{nivel:<5}] {msg}{detalle}", flush=True)
+
+    print(
+        f"[{marca}] [{nivel:<5}] {msg}{detalle}",
+        flush=True
+    )
 
 
 def cargar_credenciales():
     ini = time.perf_counter()
 
     if not CRED_FILE.exists():
-        raise FileNotFoundError(f"No existe: {CRED_FILE}")
+        raise FileNotFoundError(
+            f"No existe: {CRED_FILE}"
+        )
 
     datos = json.loads(
-        CRED_FILE.read_text(encoding="utf-8")
+        CRED_FILE.read_text(
+            encoding="utf-8-sig"
+        )
     )
 
     claves = (
@@ -36,17 +47,19 @@ def cargar_credenciales():
         "DB_PASSWORD",
         "DB_HOST",
         "DB_PORT",
-        "DB_SID",
+        "DB_SID"
     )
 
     faltantes = [
-        k for k in claves
-        if datos.get(k) in ("", None)
+        clave
+        for clave in claves
+        if datos.get(clave) in ("", None)
     ]
 
     if faltantes:
         raise ValueError(
-            f"Faltan credenciales: {', '.join(faltantes)}"
+            f"Faltan credenciales: "
+            f"{', '.join(faltantes)}"
         )
 
     log(
@@ -61,13 +74,23 @@ def cargar_sql():
     ini = time.perf_counter()
 
     if not SQL_FILE.exists():
-        raise FileNotFoundError(f"No existe: {SQL_FILE}")
+        raise FileNotFoundError(
+            f"No existe: {SQL_FILE}"
+        )
 
-    log("CARGANDO CONSULTA", SQL_FILE)
+    log(
+        "CARGANDO CONSULTA",
+        SQL_FILE
+    )
 
     sql = SQL_FILE.read_text(
         encoding="utf-8-sig"
     ).strip().rstrip(";").strip()
+
+    if not sql:
+        raise ValueError(
+            "La consulta SQL está vacía"
+        )
 
     log(
         "SQL CARGADO",
@@ -80,7 +103,6 @@ def cargar_sql():
 
 def conectar():
     ini = time.perf_counter()
-
     credenciales = cargar_credenciales()
 
     dsn = oracledb.makedsn(
@@ -110,76 +132,96 @@ def conectar():
     return con
 
 
+def obtener_periodo(con):
+    with con.cursor() as cur:
+        cur.execute(
+            """
+            SELECT
+                TRUNC(SYSDATE, 'MM'),
+                TRUNC(SYSDATE)
+            FROM DUAL
+            """
+        )
+
+        inicio, corte = cur.fetchone()
+
+    return inicio, corte
+
 
 def ejecutar(con, sql):
     ini_total = time.perf_counter()
 
-    cur = con.cursor()
-    cur.arraysize = ARRAYSIZE
-    cur.prefetchrows = PREFETCH
-
-    log(
-        "INICIO EJECUCIÓN SQL",
-        f"arraysize={ARRAYSIZE:,} | "
-        f"prefetchrows={PREFETCH:,}"
-    )
-
-    ini_execute = time.perf_counter()
-
-    cur.execute(sql)
-
-    tiempo_execute = time.perf_counter() - ini_execute
-
-    columnas = [
-        d[0]
-        for d in cur.description
-    ]
-
-    log(
-        "SQL EJECUTADO",
-        f"{len(columnas):,} columnas | "
-        f"execute={tiempo_execute:.2f} s"
-    )
-
     filas = []
     total_filas = 0
     lote_num = 0
-    ini_fetch = time.perf_counter()
 
-    while True:
-        lote = cur.fetchmany(ARRAYSIZE)
+    with con.cursor() as cur:
+        cur.arraysize = ARRAYSIZE
+        cur.prefetchrows = PREFETCH
 
-        if not lote:
-            break
+        log(
+            "INICIO EJECUCIÓN SQL",
+            f"arraysize={ARRAYSIZE:,} | "
+            f"prefetchrows={PREFETCH:,}"
+        )
 
-        lote_num += 1
-        filas.extend(lote)
-        total_filas += len(lote)
+        ini_execute = time.perf_counter()
 
-        if (
-            lote_num <= 3
-            or total_filas % LOG_CADA == 0
-            or len(lote) < ARRAYSIZE
-        ):
-            tiempo_fetch = time.perf_counter() - ini_fetch
+        cur.execute(sql)
 
-            velocidad = (
-                total_filas / tiempo_fetch
-                if tiempo_fetch > 0
-                else 0
-            )
+        tiempo_execute = (
+            time.perf_counter() - ini_execute
+        )
 
-            log(
-                "PROGRESO EXTRACCIÓN",
-                f"lote={lote_num:,} | "
-                f"lote_actual={len(lote):,} | "
-                f"acumulado={total_filas:,} | "
-                f"velocidad={velocidad:,.0f} reg/s"
-            )
+        columnas = [
+            d[0]
+            for d in cur.description
+        ]
 
-    tiempo_fetch = time.perf_counter() - ini_fetch
+        log(
+            "SQL EJECUTADO",
+            f"{len(columnas):,} columnas | "
+            f"execute={tiempo_execute:.2f} s"
+        )
 
-    cur.close()
+        ini_fetch = time.perf_counter()
+
+        while True:
+            lote = cur.fetchmany(ARRAYSIZE)
+
+            if not lote:
+                break
+
+            lote_num += 1
+            filas.extend(lote)
+            total_filas += len(lote)
+
+            if (
+                lote_num <= 3
+                or total_filas % LOG_CADA == 0
+                or len(lote) < ARRAYSIZE
+            ):
+                tiempo_fetch = (
+                    time.perf_counter() - ini_fetch
+                )
+
+                velocidad = (
+                    total_filas / tiempo_fetch
+                    if tiempo_fetch > 0
+                    else 0
+                )
+
+                log(
+                    "PROGRESO EXTRACCIÓN",
+                    f"lote={lote_num:,} | "
+                    f"lote_actual={len(lote):,} | "
+                    f"acumulado={total_filas:,} | "
+                    f"velocidad={velocidad:,.0f} reg/s"
+                )
+
+        tiempo_fetch = (
+            time.perf_counter() - ini_fetch
+        )
 
     velocidad = (
         total_filas / tiempo_fetch
@@ -214,22 +256,33 @@ def main():
     )
     print("=" * 100)
 
-    con = None
-
     try:
-        log("ETAPA 1/5 - CARGA SQL")
+        log("ETAPA 1/4 - CARGA SQL")
+
         sql = cargar_sql()
 
-        log("ETAPA 2/5 - CONEXIÓN ORACLE")
-        con = conectar()
-        log("ETAPA 3/4 - EJECUCIÓN SQL")
-        columnas, filas = ejecutar(
-            con,
-            sql
-        )
+        log("ETAPA 2/4 - CONEXIÓN ORACLE")
 
-        con.close()
-        con = None
+        with conectar() as con:
+            inicio, corte = obtener_periodo(con)
+
+            log(
+                "PERIODO DE ANÁLISIS",
+                f"{inicio:%d/%m/%Y} - "
+                f"{corte:%d/%m/%Y}"
+            )
+
+            log(
+                "UNIVERSO",
+                "CLIENTES CPI DEL MES ACTUAL"
+            )
+
+            log("ETAPA 3/4 - EJECUCIÓN SQL")
+
+            columnas, filas = ejecutar(
+                con,
+                sql
+            )
 
         log("CONEXIÓN CERRADA")
 
@@ -239,7 +292,14 @@ def main():
             f"{len(columnas):,} columnas"
         )
 
+        if not filas:
+            log(
+                "SIN REGISTROS PARA EL PERIODO",
+                nivel="WARN"
+            )
+
         log("ETAPA 4/4 - EXPORTACIÓN")
+
         ruta = exportar(
             columnas,
             filas
@@ -253,44 +313,54 @@ def main():
         print("=" * 100)
         print("REPORTE CPI | PROCESO FINALIZADO CORRECTAMENTE")
         print("=" * 100)
+
+        print(
+            f"Periodo   : "
+            f"{inicio:%d/%m/%Y} - "
+            f"{corte:%d/%m/%Y}"
+        )
+
         print(
             f"Registros : {len(filas):,}"
         )
+
         print(
-            f"Columnas  : {len(columnas):,}"
+            f"Columnas SQL: {len(columnas):,}"
         )
+
         print(
             f"Archivo   : {ruta}"
         )
+
         print(
             f"Tiempo    : {tiempo_total:.2f} s"
         )
+
         print("=" * 100)
 
     except Exception as e:
-        if con:
-            try:
-                con.close()
-            except Exception:
-                pass
-            log(
-                "CONEXIÓN CERRADA POR ERROR")
         print()
         print("=" * 100)
         print("REPORTE CPI | PROCESO INTERRUMPIDO")
         print("=" * 100)
+
         print(
             f"Tipo      : {type(e).__name__}"
         )
+
         print(
             f"Mensaje   : {e}"
         )
+
         print(
             f"Tiempo    : "
             f"{time.perf_counter() - total:.2f} s"
         )
+
         print("=" * 100)
+
         raise
+
 
 if __name__ == "__main__":
     main()

@@ -27,111 +27,10 @@ CICLOS_ININ = (
     476, 477, 478
 )
 
-COLUMNAS_REPORTE = (
-    "CLIENTE",
-    "ESTADO_CLIENTE",
-    "ESTADO_SUMINISTRO",
-    "ZONA",
-    "CICLO",
-    "MUNICIPIO",
-    "AREA",
-    "UBICACION",
-    "NOMBRE",
-    "DIRECCION",
-    "BARRIO",
-    "RUTA",
-    "SECCION",
-    "TIPO DE FACTURA",
-    "MARCA_MEDIDOR",
-    "MODELO_MEDIDOR",
-    "SERIAL_MEDIDOR",
-    "MEDIDOR_ID",
-    "COMPONENTES",
-    "TIPO_MEDIDOR",
-    "FACTOR_MULTIPLICACION",
-    "TIPO_MEDIDA",
-    "NIVEL_TENSION",
-    "BICUERPO",
-    "TARIFA",
-    "D_TARIFA",
-    "CLASE_SERVICIO",
-    "D_CLASE_SERVICIO",
-    "ESTRATO",
-    "D_ESTRATO",
-    "PROMEDIO_FACTURADO",
-    "SOLUCION_CONSUMO",
-    "OBS_CRITICA",
-    "FECHA_CPI",
-    "ROL_CRITICA",
-    "LECTURA",
-    "CANTIDAD_CPI",
-    "RANGO CANTIDAD CPI",
-    "SOLUCION_ANTERIOR",
-    "CONSUMO_PROMEDIO",
-    "RANGO CONSUMO PROMEDIO",
-    "NOTA_TERRENO",
-    "OBSERVACION_LECTURA",
-    "DESC_OBS_LECTURA",
-    "OBS_PREDIO",
-    "DESC_OBS_PREDIO",
-    "FECHA_FACTURACION",
-    "TOTAL_FACTURADO",
-    "PERIODICIDAD",
-    "ANTIGUEDAD_PAGO",
-    "RANGO_ANTIGUEDAD",
-    "FECHA_ULTIMO_PAGO",
-    "CARTERA_VENCIDA",
-    "FECHA PROCESO 2273",
-    "FECHA PROCESO 2274",
-    "FECHA PROCESO 2275",
-    "FECHA PROCESO 29",
-    "CLASIFICACIÓN 29",
-    "OBSERVACION 29",
-    "FECHA PROCESO 2261",
-    "CLASIFICACIÓN 2261",
-    "OBSERVACION 2261",
-    "FECHA PROCESO 2263",
-    "CLASIFICACIÓN 2263",
-    "OBSERVACION 2263",
-    "TIPO_REVISION NOR",
-    "FECHA REVISION NOR",
-    "MOTIVO REVISIÓN NOR",
-    "ESTADO REVISIÓN NOR",
-    "NOTA REVISION NOR",
-    "TIPO_REVISION ROC",
-    "FECHA REVISION ROC",
-    "MOTIVO REVISIÓN ROC",
-    "ESTADO REVISIÓN ROC",
-    "NOTA REVISION ROC",
-    "LECTURA ROC",
-    "OBSERVACION ROC",
-    "TIPO_REVISION ROL",
-    "FECHA REVISION ROL",
-    "MOTIVO REVISIÓN ROL",
-    "ESTADO REVISIÓN ROL",
-    "NOTA REVISION ROL",
-    "LECTURA ROL",
-    "OBSERVACION ROL",
-    "PERCENTIL_CPI",
-    "PERCENTIL_CONSUMO",
-    "PERCENTIL_ANTIGUEDAD",
-    "PRIORIDAD_CPI",
-    "PRIORIDAD_CONSUMO",
-    "PRIORIDAD_ANTIGUEDAD",
-    "PRIORIDAD_FINAL",
-    "ININ",
-    "NOTIFICAR TRASLADO",
-    "NOTIFICAR SUSPENSIÓN",
-    "NOTIFICAR CAMBIO",
-    "BOLSA ATC",
-    "BOLSA ININ",
-    "PERDIDAS"
-)
-
 BLOQUES = (
     (
         "IDENTIFICACIÓN Y UBICACIÓN",
-        {
+        (
             "CLIENTE",
             "ESTADO_CLIENTE",
             "ESTADO_SUMINISTRO",
@@ -145,13 +44,13 @@ BLOQUES = (
             "BARRIO",
             "RUTA",
             "SECCION"
-        },
+        ),
         "D9EAF7",
         "17365D"
     ),
     (
         "SERVICIO Y MEDIDOR",
-        {
+        (
             "TIPO DE FACTURA",
             "MARCA_MEDIDOR",
             "MODELO_MEDIDOR",
@@ -169,13 +68,13 @@ BLOQUES = (
             "D_CLASE_SERVICIO",
             "ESTRATO",
             "D_ESTRATO"
-        },
+        ),
         "D9EAD3",
         "274E13"
     ),
     (
         "LECTURAS Y CPI",
-        {
+        (
             "PROMEDIO_FACTURADO",
             "SOLUCION_CONSUMO",
             "OBS_CRITICA",
@@ -192,13 +91,13 @@ BLOQUES = (
             "DESC_OBS_LECTURA",
             "OBS_PREDIO",
             "DESC_OBS_PREDIO"
-        },
+        ),
         "FFF2CC",
         "7F6000"
     ),
     (
         "FACTURACIÓN Y CARTERA",
-        {
+        (
             "FECHA_FACTURACION",
             "TOTAL_FACTURADO",
             "PERIODICIDAD",
@@ -206,13 +105,13 @@ BLOQUES = (
             "RANGO_ANTIGUEDAD",
             "FECHA_ULTIMO_PAGO",
             "CARTERA_VENCIDA"
-        },
+        ),
         "FCE4D6",
         "843C0C"
     ),
     (
         "PROCESOS",
-        {
+        (
             "FECHA PROCESO 2273",
             "FECHA PROCESO 2274",
             "FECHA PROCESO 2275",
@@ -225,25 +124,25 @@ BLOQUES = (
             "FECHA PROCESO 2263",
             "CLASIFICACIÓN 2263",
             "OBSERVACION 2263"
-        },
+        ),
         "E4DFEC",
         "403152"
     ),
     (
         "REVISIONES NOR",
-        {
+        (
             "TIPO_REVISION NOR",
             "FECHA REVISION NOR",
             "MOTIVO REVISIÓN NOR",
             "ESTADO REVISIÓN NOR",
             "NOTA REVISION NOR"
-        },
+        ),
         "D9D2E9",
         "351C75"
     ),
     (
         "REVISIONES ROC",
-        {
+        (
             "TIPO_REVISION ROC",
             "FECHA REVISION ROC",
             "MOTIVO REVISIÓN ROC",
@@ -251,13 +150,13 @@ BLOQUES = (
             "NOTA REVISION ROC",
             "LECTURA ROC",
             "OBSERVACION ROC"
-        },
+        ),
         "CFE2F3",
         "073763"
     ),
     (
         "REVISIONES ROL",
-        {
+        (
             "TIPO_REVISION ROL",
             "FECHA REVISION ROL",
             "MOTIVO REVISIÓN ROL",
@@ -265,13 +164,13 @@ BLOQUES = (
             "NOTA REVISION ROL",
             "LECTURA ROL",
             "OBSERVACION ROL"
-        },
+        ),
         "D0E0E3",
         "134F5C"
     ),
     (
         "PRIORIZACIÓN",
-        {
+        (
             "PERCENTIL_CPI",
             "PERCENTIL_CONSUMO",
             "PERCENTIL_ANTIGUEDAD",
@@ -279,13 +178,13 @@ BLOQUES = (
             "PRIORIDAD_CONSUMO",
             "PRIORIDAD_ANTIGUEDAD",
             "PRIORIDAD_FINAL"
-        },
+        ),
         "DDEBF7",
         "1F4E78"
     ),
     (
         "ACCIONES OPERATIVAS",
-        {
+        (
             "ININ",
             "NOTIFICAR TRASLADO",
             "NOTIFICAR SUSPENSIÓN",
@@ -293,10 +192,37 @@ BLOQUES = (
             "BOLSA ATC",
             "BOLSA ININ",
             "PERDIDAS"
-        },
+        ),
         "D9E1F2",
         "203864"
     )
+)
+
+COLUMNAS_REPORTE = tuple(
+    campo
+    for _, campos, _, _ in BLOQUES
+    for campo in campos
+)
+
+CAMPOS_REPORTE = frozenset(COLUMNAS_REPORTE)
+
+BLOQUE_POR_CAMPO = {
+    campo: nombre
+    for nombre, campos, _, _ in BLOQUES
+    for campo in campos
+}
+
+ESTILOS_BLOQUE = {
+    nombre: (
+        PatternFill("solid", fgColor=fondo),
+        Font(bold=True, color=texto, size=10)
+    )
+    for nombre, _, fondo, texto in BLOQUES
+}
+
+ESTILOS_BLOQUE["OTROS DATOS"] = (
+    PatternFill("solid", fgColor="E7E6E6"),
+    Font(bold=True, color="404040", size=10)
 )
 
 ANCHOS = {
@@ -360,25 +286,6 @@ ANCHOS = {
     "PERDIDAS": 16
 }
 
-BLOQUE_POR_CAMPO = {
-    campo: nombre
-    for nombre, campos, fondo, texto in BLOQUES
-    for campo in campos
-}
-
-ESTILOS_BLOQUE = {
-    nombre: (
-        PatternFill("solid", fgColor=fondo),
-        Font(bold=True, color=texto, size=10)
-    )
-    for nombre, campos, fondo, texto in BLOQUES
-}
-
-ESTILOS_BLOQUE["OTROS DATOS"] = (
-    PatternFill("solid", fgColor="E7E6E6"),
-    Font(bold=True, color="404040", size=10)
-)
-
 ALINEACION_CENTRO = Alignment(
     horizontal="center",
     vertical="center"
@@ -416,19 +323,49 @@ ORDINAL_MINIMO = date(1900, 1, 1).toordinal()
 ORDINAL_MAXIMO = date(2100, 12, 31).toordinal()
 DESFASE_JULIANO = 1721425
 
+CAMPOS_MONEDA = frozenset((
+    "TOTAL_FACTURADO",
+    "CARTERA_VENCIDA",
+    "CONSUMO_PROMEDIO"
+))
+
+CAMPOS_ENTEROS = frozenset((
+    "MEDIDOR_ID",
+    "CANTIDAD_CPI",
+    "ANTIGUEDAD_PAGO",
+    "LECTURA",
+    "LECTURA ROC",
+    "LECTURA ROL"
+))
+
+CAMPOS_CENTRADOS = frozenset((
+    "CLIENTE",
+    "CICLO",
+    "BICUERPO",
+    "ININ",
+    "PRIORIDAD_FINAL",
+    "NOTIFICAR TRASLADO",
+    "NOTIFICAR SUSPENSIÓN",
+    "NOTIFICAR CAMBIO",
+    "BOLSA ATC",
+    "BOLSA ININ",
+    "PERDIDAS"
+))
+
+VALORES_NULOS = frozenset((
+    "",
+    "#N/D",
+    "N/D",
+    "NULL"
+))
+
 
 def log(msg, value=None, nivel="INFO"):
     marca = datetime.now().strftime("%H:%M:%S")
-
-    detalle = (
-        f" | {value}"
-        if value is not None
-        else ""
-    )
+    detalle = f" | {value}" if value is not None else ""
 
     print(
-        f"[{marca}] [{nivel:<5}] "
-        f"{msg}{detalle}",
+        f"[{marca}] [{nivel:<5}] {msg}{detalle}",
         flush=True
     )
 
@@ -437,12 +374,7 @@ def limpiar(valor):
     if isinstance(valor, str):
         valor = valor.strip()
 
-        if valor.upper() in (
-            "",
-            "#N/D",
-            "N/D",
-            "NULL"
-        ):
+        if valor.upper() in VALORES_NULOS:
             return None
 
     return valor
@@ -472,26 +404,13 @@ def normalizar_fecha(valor):
 
     texto = str(valor).strip()
 
-    if not texto or texto.upper() in (
-        "NULL",
-        "N/D",
-        "#N/D"
-    ):
+    if texto.upper() in VALORES_NULOS:
         return None
 
     try:
         return datetime.fromisoformat(texto).date()
     except ValueError:
         pass
-
-    for formato in FORMATOS_FECHA:
-        try:
-            return datetime.strptime(
-                texto,
-                formato
-            ).date()
-        except ValueError:
-            continue
 
     try:
         valor_num = Decimal(texto)
@@ -522,6 +441,15 @@ def normalizar_fecha(valor):
 
     except (ArithmeticError, ValueError, TypeError):
         pass
+
+    for formato in FORMATOS_FECHA:
+        try:
+            return datetime.strptime(
+                texto,
+                formato
+            ).date()
+        except ValueError:
+            continue
 
     return texto
 
@@ -642,19 +570,20 @@ def preparar(columnas, filas):
         )
 
     salida = list(COLUMNAS_REPORTE)
-    campos_reporte = set(COLUMNAS_REPORTE)
 
     salida.extend(
         campo
         for campo in columnas
-        if campo not in campos_reporte
+        if campo not in CAMPOS_REPORTE
     )
 
     proyeccion = []
 
     for campo in salida:
+        es_fecha = campo.startswith("FECHA")
+
         if campo in indices:
-            if campo.startswith("FECHA"):
+            if es_fecha:
                 funcion = normalizar_fecha
 
             elif campo == "COMPONENTES":
@@ -665,8 +594,10 @@ def preparar(columnas, filas):
 
             proyeccion.append(
                 (
+                    campo,
                     indices[campo],
-                    funcion
+                    funcion,
+                    es_fecha
                 )
             )
 
@@ -675,14 +606,21 @@ def preparar(columnas, filas):
 
             proyeccion.append(
                 (
+                    campo,
                     indices.get(campo_base),
-                    funcion
+                    funcion,
+                    False
                 )
             )
 
         else:
             proyeccion.append(
-                (None, None)
+                (
+                    campo,
+                    None,
+                    None,
+                    es_fecha
+                )
             )
 
     datos = []
@@ -703,10 +641,7 @@ def preparar(columnas, filas):
 
         registro = []
 
-        for campo, (posicion, funcion) in zip(
-            salida,
-            proyeccion
-        ):
+        for campo, posicion, funcion, es_fecha in proyeccion:
             valor = (
                 limpia[posicion]
                 if posicion is not None
@@ -716,10 +651,7 @@ def preparar(columnas, filas):
             if funcion is not None:
                 valor = funcion(valor)
 
-            if (
-                campo.startswith("FECHA")
-                and isinstance(valor, str)
-            ):
+            if es_fecha and isinstance(valor, str):
                 fechas_no_reconocidas[campo] = (
                     fechas_no_reconocidas.get(campo, 0) + 1
                 )
@@ -765,16 +697,11 @@ def nombre_bloque(campo):
 def agrupar_encabezados(ws, columnas):
     inicio = 1
 
-    grupos = groupby(
+    for bloque, campos in groupby(
         columnas,
         key=nombre_bloque
-    )
-
-    for bloque, campos in grupos:
-        cantidad = sum(
-            1 for _ in campos
-        )
-
+    ):
+        cantidad = sum(1 for _ in campos)
         final = inicio + cantidad - 1
 
         ws.cell(
@@ -800,15 +727,12 @@ def agrupar_encabezados(ws, columnas):
             value=campo
         )
 
-        bloque = nombre_bloque(campo)
-        fondo, fuente = ESTILOS_BLOQUE[bloque]
+        fondo, fuente = ESTILOS_BLOQUE[
+            nombre_bloque(campo)
+        ]
 
         for fila in (1, 2):
-            celda = ws.cell(
-                row=fila,
-                column=i
-            )
-
+            celda = ws.cell(fila, i)
             celda.fill = fondo
             celda.font = fuente
             celda.alignment = ALINEACION_ENCABEZADO
@@ -824,31 +748,24 @@ def ancho_columna(nombre):
     if nombre in ANCHOS:
         return ANCHOS[nombre]
 
-    if nombre.startswith(
-        (
-            "OBSERVACION",
-            "NOTA REVISION",
-            "CLASIFICACIÓN"
-        )
-    ):
+    if nombre.startswith((
+        "OBSERVACION",
+        "NOTA REVISION",
+        "CLASIFICACIÓN"
+    )):
         return 38
 
-    if nombre.startswith(
-        (
-            "TIPO_REVISION",
-            "MOTIVO",
-            "ESTADO REVISIÓN"
-        )
-    ):
+    if nombre.startswith((
+        "TIPO_REVISION",
+        "MOTIVO",
+        "ESTADO REVISIÓN"
+    )):
         return 24
 
     if nombre.startswith("LECTURA"):
         return 18
 
-    return max(
-        16,
-        len(nombre) + 3
-    )
+    return max(16, len(nombre) + 3)
 
 
 def formato_columna(nombre):
@@ -864,21 +781,10 @@ def formato_columna(nombre):
     if nombre.startswith("PERCENTIL"):
         return "0.00"
 
-    if nombre in (
-        "CONSUMO_PROMEDIO",
-        "TOTAL_FACTURADO",
-        "CARTERA_VENCIDA"
-    ):
+    if nombre in CAMPOS_MONEDA:
         return "#,##0.00"
 
-    if nombre in (
-        "MEDIDOR_ID",
-        "CANTIDAD_CPI",
-        "ANTIGUEDAD_PAGO",
-        "LECTURA",
-        "LECTURA ROC",
-        "LECTURA ROL"
-    ):
+    if nombre in CAMPOS_ENTEROS:
         return "#,##0"
 
     return "General"
@@ -888,19 +794,7 @@ def alineacion_columna(nombre):
     if nombre.startswith("FECHA"):
         return ALINEACION_CENTRO
 
-    if nombre in (
-        "CLIENTE",
-        "CICLO",
-        "BICUERPO",
-        "ININ",
-        "PRIORIDAD_FINAL",
-        "NOTIFICAR TRASLADO",
-        "NOTIFICAR SUSPENSIÓN",
-        "NOTIFICAR CAMBIO",
-        "BOLSA ATC",
-        "BOLSA ININ",
-        "PERDIDAS"
-    ):
+    if nombre in CAMPOS_CENTRADOS:
         return ALINEACION_CENTRO
 
     if nombre == "OBSERVACION_LECTURA":
@@ -943,7 +837,6 @@ def aplicar_formato(ws, columnas):
     for i, campo in enumerate(columnas, 1):
         letra = get_column_letter(i)
         dimension = ws.column_dimensions[letra]
-
         dimension.width = ancho_columna(campo)
 
         if (
@@ -966,17 +859,11 @@ def aplicar_formato(ws, columnas):
             f"A2:{ultima_columna}{ws.max_row}"
         )
 
-        prioridad = indices.get(
-            "PRIORIDAD_FINAL"
-        )
+        prioridad = indices.get("PRIORIDAD_FINAL")
 
         if prioridad:
             letra = get_column_letter(prioridad)
-
-            rango = (
-                f"{letra}3:"
-                f"{letra}{ws.max_row}"
-            )
+            rango = f"{letra}3:{letra}{ws.max_row}"
 
             colores = (
                 ("ALTA", "F4CCCC"),
@@ -999,11 +886,9 @@ def aplicar_formato(ws, columnas):
                 )
 
     ws.print_title_rows = "1:2"
-
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
-
     ws.sheet_properties.pageSetUpPr.fitToPage = True
 
     ws.page_margins.left = 0.25
@@ -1019,7 +904,6 @@ def aplicar_formato(ws, columnas):
 
 def escribir_datos(ws, columnas, filas):
     ini = time.perf_counter()
-
     total = len(filas)
 
     if total > 1048574:
@@ -1028,27 +912,13 @@ def escribir_datos(ws, columnas, filas):
             "el límite de filas de Excel"
         )
 
-    formatos = [
-        formato_columna(campo)
-        for campo in columnas
-    ]
-
-    alineaciones = [
-        alineacion_columna(campo)
-        for campo in columnas
-    ]
-
-    indice_cliente = (
-        columnas.index("CLIENTE")
-        if "CLIENTE" in columnas
-        else -1
-    )
-
     configuracion = tuple(
-        zip(
-            formatos,
-            alineaciones
+        (
+            formato_columna(campo),
+            alineacion_columna(campo),
+            campo == "CLIENTE"
         )
+        for campo in columnas
     )
 
     log(
@@ -1064,11 +934,10 @@ def escribir_datos(ws, columnas, filas):
             zip(fila, configuracion),
             1
         ):
-            formato, alineacion = estilo
+            formato, alineacion, es_cliente = estilo
 
-            if j - 1 == indice_cliente:
-                if valor is not None:
-                    valor = str(valor)
+            if es_cliente and valor is not None:
+                valor = str(valor)
 
             celda = ws.cell(
                 row=numero_fila,
@@ -1087,11 +956,7 @@ def escribir_datos(ws, columnas, filas):
             or i % LOG_CADA == 0
             or i == total
         ):
-            porcentaje = (
-                i / total * 100
-                if total
-                else 100
-            )
+            porcentaje = i / total * 100
 
             log(
                 "ESCRITURA EXCEL | PROGRESO",
@@ -1108,14 +973,10 @@ def escribir_datos(ws, columnas, filas):
 def crear_hoja_inin(wb):
     ws = wb.create_sheet("ININ")
 
-    ws.append(
-        ["CICLO", "APLICA"]
-    )
+    ws.append(["CICLO", "APLICA"])
 
     for ciclo in CICLOS_ININ:
-        ws.append(
-            [ciclo, "SI"]
-        )
+        ws.append([ciclo, "SI"])
 
     ws.freeze_panes = "A2"
     ws.sheet_view.showGridLines = False
@@ -1177,13 +1038,13 @@ def validar_archivo(ruta, total, columnas):
 
         if ws.max_row != total + 2:
             raise RuntimeError(
-                "Cantidad de filas incorrecta: "
+                f"Cantidad de filas incorrecta: "
                 f"{ws.max_row}"
             )
 
         if ws.max_column != len(columnas):
             raise RuntimeError(
-                "Cantidad de columnas incorrecta: "
+                f"Cantidad de columnas incorrecta: "
                 f"{ws.max_column}"
             )
 
@@ -1237,7 +1098,6 @@ def exportar(columnas, filas):
     total = len(datos)
 
     wb = Workbook()
-
     ws = wb.active
     ws.title = "Reporte CPI"
 
