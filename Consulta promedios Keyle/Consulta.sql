@@ -1,4 +1,3 @@
-
 WITH
 lectura_actual AS (
     SELECT /*+ MATERIALIZE */
@@ -20,7 +19,7 @@ lectura_actual AS (
                 vl.medidor_id DESC
         ) AS tipo_lectura
     FROM SAC.V_LECTURAS vl
-    WHERE vl.mes_ano >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -3)
+    WHERE vl.mes_ano >= TRUNC(SYSDATE, 'MM')
       AND vl.mes_ano < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
       AND vl.solucion_consumo = 'CPI'
       AND vl.tipo_lectura LIKE 'A%'
@@ -720,18 +719,12 @@ SELECT
     d_clase_servicio,
     estrato,
     d_estrato,
-
     CAST(NULL AS VARCHAR2(30)) AS promedio_facturado,
-
     solucion_consumo,
-
     CAST(NULL AS VARCHAR2(4000)) AS obs_critica,
-
     fecha_cpi,
-
     CAST(NULL AS VARCHAR2(100)) AS rol_critica,
     CAST(NULL AS NUMBER) AS lectura,
-
     cantidad_cpi,
     solucion_anterior,
     consumo_promedio,
@@ -739,13 +732,9 @@ SELECT
     observacion_lectura,
     desc_obs_lectura,
     clave_hija AS obs_predio,
-
     CAST(NULL AS VARCHAR2(4000)) AS desc_obs_predio,
-
     fecha_facturacion,
-
     CAST(NULL AS NUMBER) AS total_facturado,
-
     periodicidad,
     antiguedad_pago,
     fecha_ultimo_pago,
@@ -789,20 +778,9 @@ SELECT
     CAST(NULL AS NUMBER) AS "LECTURA ROL",
     CAST(NULL AS VARCHAR2(4000)) AS "OBSERVACION ROL",
 
-    ROUND(
-        percentil_cpi * 100,
-        2
-    ) AS percentil_cpi,
-
-    ROUND(
-        percentil_consumo * 100,
-        2
-    ) AS percentil_consumo,
-
-    ROUND(
-        percentil_antiguedad * 100,
-        2
-    ) AS percentil_antiguedad,
+    ROUND(percentil_cpi * 100, 2) AS percentil_cpi,
+    ROUND(percentil_consumo * 100, 2) AS percentil_consumo,
+    ROUND(percentil_antiguedad * 100, 2) AS percentil_antiguedad,
 
     CASE nivel_cpi
         WHEN 1 THEN 'BAJA'
