@@ -1,19 +1,14 @@
 import time
 from datetime import datetime
 from pathlib import Path
-
 from openpyxl import Workbook, load_workbook
 from openpyxl.worksheet.table import Table, TableStyleInfo
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
-
-
 BASE = Path(__file__).resolve().parent
 SALIDA = BASE / "Reportes"
 LOG_CADA = 5000
-
-
 def log(msg, value=None, nivel="INFO"):
     """Emite una línea de log uniforme, con hora, nivel y detalle opcional."""
     marca = datetime.now().strftime("%H:%M:%S")
