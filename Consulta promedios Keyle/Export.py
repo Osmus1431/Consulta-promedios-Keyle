@@ -3,19 +3,14 @@ import time
 from datetime import datetime
 from pathlib import Path
 from itertools import groupby
-
 from openpyxl import Workbook, load_workbook
 from openpyxl.worksheet.table import Table, TableStyleInfo
 from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
-
-
 BASE = Path(__file__).resolve().parent
 SALIDA = BASE / "Reportes"
-
 LOG_CADA = 5000
-
 CICLOS_ININ = (
     132, 133, 139, 240, 241,
     386, 388, 389, 401, 402,
@@ -26,7 +21,6 @@ CICLOS_ININ = (
     474, 440, 441, 442, 475,
     476, 477, 478
 )
-
 COLUMNAS_REPORTE = (
     "CLIENTE",
     "ESTADO_CLIENTE",
@@ -127,7 +121,6 @@ COLUMNAS_REPORTE = (
     "BOLSA ININ",
     "PERDIDAS"
 )
-
 BLOQUES = (
     (
         "IDENTIFICACIÓN Y UBICACIÓN",
