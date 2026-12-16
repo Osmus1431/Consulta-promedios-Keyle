@@ -13,7 +13,6 @@ from openpyxl.utils import get_column_letter
 
 BASE = Path(__file__).resolve().parent
 SALIDA = BASE / "Reportes"
-
 LOG_CADA = 5000
 
 CICLOS_ININ = (
@@ -323,7 +322,7 @@ ORDINAL_MINIMO = date(1900, 1, 1).toordinal()
 ORDINAL_MAXIMO = date(2100, 12, 31).toordinal()
 DESFASE_JULIANO = 1721425
 
-CAMPOS_MONEDA = frozenset((
+CAMPOS_DECIMALES = frozenset((
     "TOTAL_FACTURADO",
     "CARTERA_VENCIDA",
     "CONSUMO_PROMEDIO"
@@ -585,10 +584,8 @@ def preparar(columnas, filas):
         if campo in indices:
             if es_fecha:
                 funcion = normalizar_fecha
-
             elif campo == "COMPONENTES":
                 funcion = componentes
-
             else:
                 funcion = None
 
@@ -781,7 +778,7 @@ def formato_columna(nombre):
     if nombre.startswith("PERCENTIL"):
         return "0.00"
 
-    if nombre in CAMPOS_MONEDA:
+    if nombre in CAMPOS_DECIMALES:
         return "#,##0.00"
 
     if nombre in CAMPOS_ENTEROS:
@@ -837,6 +834,7 @@ def aplicar_formato(ws, columnas):
     for i, campo in enumerate(columnas, 1):
         letra = get_column_letter(i)
         dimension = ws.column_dimensions[letra]
+
         dimension.width = ancho_columna(campo)
 
         if (
@@ -886,9 +884,11 @@ def aplicar_formato(ws, columnas):
                 )
 
     ws.print_title_rows = "1:2"
+
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
+
     ws.sheet_properties.pageSetUpPr.fitToPage = True
 
     ws.page_margins.left = 0.25

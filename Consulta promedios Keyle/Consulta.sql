@@ -148,10 +148,7 @@ clientes_base AS (
     FROM clientes_candidatos cc
     JOIN historico_cpi_calculo hc
       ON hc.cliente_id = cc.cliente_id
-    CROSS JOIN parametros pa
     WHERE hc.cantidad_cpi > 0
-      AND hc.fecha_cpi >= pa.inicio_mes
-      AND hc.fecha_cpi < pa.fecha_corte
       AND (
           NVL(cc.estado_facturacion, -1) <> 2
           OR (

@@ -111,12 +111,7 @@ def conectar():
         sid=credenciales["DB_SID"]
     )
 
-    log(
-        "CONECTANDO A ORACLE",
-        f'{credenciales["DB_HOST"]}:'
-        f'{credenciales["DB_PORT"]}/'
-        f'{credenciales["DB_SID"]}'
-    )
+    log("CONECTANDO A ORACLE")
 
     con = oracledb.connect(
         user=credenciales["DB_USER"],
@@ -267,7 +262,7 @@ def main():
             inicio, corte = obtener_periodo(con)
 
             log(
-                "PERIODO DE ANÁLISIS",
+                "PERIODO DE SELECCIÓN",
                 f"{inicio:%d/%m/%Y} - "
                 f"{corte:%d/%m/%Y}"
             )
@@ -275,6 +270,21 @@ def main():
             log(
                 "UNIVERSO",
                 "CLIENTES CPI DEL MES ACTUAL"
+            )
+
+            log(
+                "HISTÓRICO CPI",
+                "VENTANA DE 36 MESES"
+            )
+
+            log(
+                "PROCESOS Y REVISIONES",
+                "ÚLTIMOS REGISTROS HISTÓRICOS"
+            )
+
+            log(
+                "TIPOS DE MEDIDOR",
+                "TODOS"
             )
 
             log("ETAPA 3/4 - EJECUCIÓN SQL")
@@ -315,13 +325,13 @@ def main():
         print("=" * 100)
 
         print(
-            f"Periodo   : "
+            f"Periodo     : "
             f"{inicio:%d/%m/%Y} - "
             f"{corte:%d/%m/%Y}"
         )
 
         print(
-            f"Registros : {len(filas):,}"
+            f"Registros   : {len(filas):,}"
         )
 
         print(
@@ -329,11 +339,11 @@ def main():
         )
 
         print(
-            f"Archivo   : {ruta}"
+            f"Archivo     : {ruta}"
         )
 
         print(
-            f"Tiempo    : {tiempo_total:.2f} s"
+            f"Tiempo      : {tiempo_total:.2f} s"
         )
 
         print("=" * 100)
