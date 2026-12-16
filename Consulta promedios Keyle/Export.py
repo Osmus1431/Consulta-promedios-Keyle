@@ -3,6 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from itertools import groupby
+from functools import lru_cache
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.worksheet.table import Table, TableStyleInfo
@@ -391,18 +392,8 @@ def numero(valor):
         return None
 
 
-def normalizar_fecha(valor):
-    if valor is None:
-        return None
-
-    if isinstance(valor, datetime):
-        return valor.date()
-
-    if isinstance(valor, date):
-        return valor
-
-    texto = str(valor).strip()
-
+@lru_cache(maxsize=32768)
+def interpretar_fecha(texto):
     if texto.upper() in VALORES_NULOS:
         return None
 
@@ -453,6 +444,21 @@ def normalizar_fecha(valor):
     return texto
 
 
+def normalizar_fecha(valor):
+    if valor is None:
+        return None
+
+    if isinstance(valor, datetime):
+        return valor.date()
+
+    if isinstance(valor, date):
+        return valor
+
+    return interpretar_fecha(
+        str(valor).strip()
+    )
+
+
 def componentes(valor):
     if valor is None:
         return "No Aplica"
@@ -492,16 +498,14 @@ def rango_consumo(valor):
     if valor is None:
         return None
 
-    rangos = (
+    for limite, etiqueta in (
         (80, "0 a 80"),
         (120, "81 a 120"),
         (173, "121 a 173"),
         (300, "174 a 300"),
         (500, "301 a 500"),
         (1000, "501 a 1000")
-    )
-
-    for limite, etiqueta in rangos:
+    ):
         if valor <= limite:
             return etiqueta
 
@@ -684,6 +688,78 @@ def preparar(columnas, filas):
     return salida, datos
 
 
+def validar_periodo(columnas, filas, inicio=None, corte=None):
+    inicio = normalizar_fecha(
+        inicio or date.today().replace(day=1)
+    )
+
+    corte = normalizar_fecha(
+        corte or date.today()
+    )
+
+    indices = {
+        campo: i
+        for i, campo in enumerate(columnas)
+    }
+
+    campos_requeridos = (
+        "CLIENTE",
+        "FECHA_CPI",
+        "SOLUCION_CONSUMO"
+    )
+
+    faltantes = [
+        campo
+        for campo in campos_requeridos
+        if campo not in indices
+    ]
+
+    if faltantes:
+        raise ValueError(
+            f"Campos requeridos faltantes: "
+            f"{', '.join(faltantes)}"
+        )
+
+    idx_cliente = indices["CLIENTE"]
+    idx_fecha = indices["FECHA_CPI"]
+    idx_solucion = indices["SOLUCION_CONSUMO"]
+
+    inconsistencias = []
+    total_inconsistencias = 0
+
+    for fila in filas:
+        cliente = fila[idx_cliente]
+        fecha = fila[idx_fecha]
+        solucion = fila[idx_solucion]
+
+        if (
+            not isinstance(fecha, date)
+            or not inicio <= fecha <= corte
+            or str(solucion).strip().upper() != "CPI"
+        ):
+            total_inconsistencias += 1
+
+            if len(inconsistencias) < 10:
+                inconsistencias.append(
+                    f"{cliente}: {fecha} | {solucion}"
+                )
+
+    if total_inconsistencias:
+        raise ValueError(
+            f"{total_inconsistencias:,} registros "
+            f"fuera del criterio CPI del periodo "
+            f"{inicio:%d/%m/%Y} - {corte:%d/%m/%Y}. "
+            f"Ejemplos: {'; '.join(inconsistencias)}"
+        )
+
+    log(
+        "PERIODO CPI | VALIDADO",
+        f"{inicio:%d/%m/%Y} - "
+        f"{corte:%d/%m/%Y} | "
+        f"{len(filas):,} registros"
+    )
+
+
 def nombre_bloque(campo):
     return BLOQUE_POR_CAMPO.get(
         campo,
@@ -863,13 +939,11 @@ def aplicar_formato(ws, columnas):
             letra = get_column_letter(prioridad)
             rango = f"{letra}3:{letra}{ws.max_row}"
 
-            colores = (
+            for valor, color in (
                 ("ALTA", "F4CCCC"),
                 ("MEDIA", "FFF2CC"),
                 ("BAJA", "D9EAD3")
-            )
-
-            for valor, color in colores:
+            ):
                 ws.conditional_formatting.add(
                     rango,
                     FormulaRule(
@@ -888,7 +962,6 @@ def aplicar_formato(ws, columnas):
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
-
     ws.sheet_properties.pageSetUpPr.fitToPage = True
 
     ws.page_margins.left = 0.25
@@ -1074,7 +1147,7 @@ def validar_archivo(ruta, total, columnas):
     )
 
 
-def exportar(columnas, filas):
+def exportar(columnas, filas, inicio=None, corte=None):
     ini = time.perf_counter()
 
     SALIDA.mkdir(
@@ -1082,9 +1155,13 @@ def exportar(columnas, filas):
         exist_ok=True
     )
 
+    fecha_periodo = normalizar_fecha(
+        inicio or date.today()
+    )
+
     ruta = (
         SALIDA /
-        f"Reporte_CPI_"
+        f"Reporte_CPI_{fecha_periodo:%m%Y}_"
         f"{datetime.now():%Y%m%d_%H%M%S}.xlsx"
     )
 
@@ -1093,6 +1170,13 @@ def exportar(columnas, filas):
     columnas, datos = preparar(
         columnas,
         filas
+    )
+
+    validar_periodo(
+        columnas,
+        datos,
+        inicio,
+        corte
     )
 
     total = len(datos)

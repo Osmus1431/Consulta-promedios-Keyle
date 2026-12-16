@@ -269,7 +269,7 @@ def main():
 
             log(
                 "UNIVERSO",
-                "CLIENTES CPI DEL MES ACTUAL"
+                "CPI CONFIRMADOS DEL MES ACTUAL"
             )
 
             log(
@@ -312,7 +312,9 @@ def main():
 
         ruta = exportar(
             columnas,
-            filas
+            filas,
+            inicio=inicio,
+            corte=corte
         )
 
         tiempo_total = (
